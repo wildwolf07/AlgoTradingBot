@@ -58,6 +58,7 @@ def test_grid_cycles_then_breakout_keeps_loss_inside_limit(make):
             w.s = g.center - k * .3 * g.step; await real_pause()
         await until(lambda: b.breakouts >= 1, t); assert min(e for _, e in b.curve) >= -400
         w.s *= .85; await real_pause(20); assert b.equity() >= -400      # crash after the breakout
+        w.s = g.center; await real_pause(20); assert b.equity() >= -400    # full snap-back
         b.stop_flag = True; await asyncio.wait_for(t, 10)
         assert b.state == "done" and flat(b), b.feed[-3:]
         assert abs(b.summary["net"] - (b.br.bal - 1e5) - futures_cash(b)) < 3

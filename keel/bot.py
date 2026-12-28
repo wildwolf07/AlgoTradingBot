@@ -7,7 +7,7 @@ from __future__ import annotations
 import asyncio, secrets, time
 from dataclasses import asdict, dataclass, replace
 from math import ceil, floor, sqrt
-from .core import Costs, Grid, Leg, fit_lot, worst_case
+from .core import Costs, Grid, Leg, breakout_plan, fit_lot, worst_case
 from .exchange import ApiError, Public, DEMO
 from .forecast import Forecaster
 from .market import expiry_ts, f, read
@@ -123,7 +123,11 @@ class Bot:
                 self.legs.append(replace(l, qty=got * self.ocv * (1 if l.qty > 0 else -1), price=avg))
                 self.say("option", f"{'Bought' if l.qty > 0 else 'Sold'} {got} {self.cfg.asset} {'puts' if l.cp == 'P' else 'calls'} at strike {l.strike:,.0f} for {self.usd(avg)}: "
                          + ("limits the loss if price breaks out this way." if l.qty > 0 else "collects premium to help pay for the protection."))
-        await self.launch_grid(self.spot, plan.grid.step, plan.grid.levels, n)
+        step = plan.grid.step
+        if self.cfg.hours < 6:       # a day-sized grid would barely trade in a short session
+            step = min(step, max(4 * self.costs.maker * self.spot, self.spot * day * sqrt(self.cfg.hours / 24) / plan.grid.levels))
+            self.say("adapt", f"Short session, so levels are {step / self.spot:.2%} apart instead of {plan.grid.step / self.spot:.2%}. That means more trades and more fees.")
+        await self.launch_grid(self.spot, step, plan.grid.levels, n)
 
     async def fill_option(self, l, want):
         """Marketable limit, then walk up to 6% through; returns filled size and average price."""
@@ -142,8 +146,8 @@ class Bot:
         return got, paid / (got * self.ocv) if got else 0.0
 
     def realised(self):
-        """Ledger P&L excluding premium still tied up in open option legs."""
-        return self.cash + sum(l.qty * l.price for l in self.legs)
+        """P&L with futures marked now, excluding premium still tied up in open option legs."""
+        return self.cash + self.fut * self.cv * self.spot + sum(l.qty * l.price for l in self.legs)
 
     async def launch_grid(self, center, step, levels, max_lots):
         await self.clear_grid(); await self.refresh_marks()
@@ -156,7 +160,7 @@ class Bot:
         self.grid = Grid(center, step, levels, n * self.cv); self.lots = n; self.level = 0; self.gen += 1
         w, at = worst_case(self.grid, self.legs, self.fut * self.cv, center)
         self.worst = self.realised() + w - self.reserve
-        self.say("grid", f"New grid around {center:,.2f}: {levels} buys and {levels} sells, {step / center:.2%} apart, {n} contracts each. Worst case from here is {self.usd(self.worst)} at any price.")
+        self.say("grid", f"New grid around {center:,.2f}: {levels} buys and {levels} sells, {step / center:.2%} apart, {n} contracts each. Worst case at option expiry, whatever the price: {self.usd(self.worst)}.")
         await self.quote()
 
     # ---------- manage
@@ -193,19 +197,23 @@ class Bot:
             if str(o.get("client_order_id")).startswith(self.sid): await self.br.cancel(o)
         self.orders.clear(); self.gone.clear(); await self.sync()
 
-    async def flatten_futures(self):
+    async def flatten_futures(self, keep=0):
         for _ in range(5):
-            await self.sync()
-            if not self.fut: return
-            await self.send(self.sym, "sell" if self.fut > 0 else "buy", abs(self.fut), "x", reduce_only=True); await asyncio.sleep(1)
+            await self.sync(); d = self.fut - keep
+            if not d: return
+            await self.send(self.sym, "sell" if d > 0 else "buy", abs(d), "x", reduce_only=True); await asyncio.sleep(1)
         await self.sync()
-        if self.fut: raise RuntimeError(f"{self.fut} futures contracts could not be closed")
+        if self.fut != keep: raise RuntimeError(f"{self.fut - keep} futures contracts could not be closed")
 
     async def breakout(self):
         up = self.spot > self.grid.center; self.breakouts += 1; g = self.grid
-        await self.clear_grid(); await self.flatten_futures()
-        side = "calls" if up else "puts"
-        self.say("breakout", f"Price broke {'above' if up else 'below'} the grid. Closed the losing futures side and kept the {side}, so the position now gains if the move {'continues up' if up else 'continues down'}.")
+        await self.clear_grid(); await self.refresh_marks()
+        left = self.cfg.max_loss * .97 + self.realised() - self.reserve
+        kept, _ = breakout_plan(self.spot, g.step, g.levels, self.legs, self.fut * self.cv, left, self.lots * self.cv)
+        keep = int(kept / self.cv); was = self.fut; await self.flatten_futures(keep); side = "calls" if up else "puts"
+        share = 1 - keep / was if was else 1
+        self.say("breakout", f"Price broke {'above' if up else 'below'} the grid. " + (f"Closed {share:.0%} of the losing futures and kept the {side}, so the position gains if the move continues."
+                 if share else f"The {side} already cover the futures, and closing now could break your limit on a snap-back, so both stay on."))
         await self.launch_grid(self.spot, g.step, g.levels, self.lots)
 
     async def close_all(self, why):
@@ -226,7 +234,13 @@ class Bot:
         self.legs = []; self.grid = None
 
     async def settle_expired(self):
-        await self.clear_grid(); await self.flatten_futures()
+        # Options settle on a 30-minute average, so futures are unwound evenly across the same window.
+        await self.clear_grid(); start = self.fut; self.grid = None
+        self.say("option", "Options expire within 30 minutes. Closing futures in even slices to match the settlement average.")
+        for i in range(1, 11):
+            await asyncio.sleep(max(0, self.expiry - 1800 + 180 * i - 90 - time.time()))
+            if self.stop_flag: return
+            await self.flatten_futures(int(start * (1 - i / 10)))
         await asyncio.sleep(max(0, self.expiry - time.time()) + 90)
         st = [c["close"] for c in await self.live.candles("MARK:" + self.sym, "1m", self.expiry - 1800, self.expiry)]
         avg = sum(map(float, st)) / len(st); v = sum(replace(l, price=0).payoff(avg) for l in self.legs)
@@ -250,7 +264,10 @@ class Bot:
                     last = now; eq = self.equity()
                     if not self.curve or now - self.curve[-1][0] > 15: self.curve.append((now, round(eq, 4)))
                     if eq <= -self.cfg.max_loss * .95: await self.close_all("Maximum loss is close. Closing everything now."); break
-                    if self.expiry - now < 600: await self.settle_expired(); await self.open_plan(); continue
+                    if self.expiry - now < 1800:
+                        await self.settle_expired()
+                        if not self.stop_flag: await self.open_plan()
+                        continue
                     g = self.grid
                     if g and abs(self.level) == g.levels and abs(self.spot - g.center) > (g.levels + BREAK) * g.step: await self.breakout()
                     else: await self.quote()

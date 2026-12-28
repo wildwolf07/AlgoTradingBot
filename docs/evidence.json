@@ -1,0 +1,149 @@
+{
+ "BTC": {
+  "from": "2026-01-17",
+  "to": "2026-12-28",
+  "all": {
+   "days": 304,
+   "basic": -18.0,
+   "smart": -6.1,
+   "keel": -17.6
+  },
+  "sideways": {
+   "days": 134,
+   "basic": 29.3,
+   "smart": 14.4,
+   "keel": 11.2
+  },
+  "bullish": {
+   "days": 60,
+   "basic": -22.5,
+   "smart": -6.0,
+   "keel": -44.9
+  },
+  "bearish": {
+   "days": 77,
+   "basic": -16.6,
+   "smart": -5.7,
+   "keel": -50.7
+  },
+  "breakout": {
+   "days": 33,
+   "basic": -205.1,
+   "smart": -90.2,
+   "keel": -8.2
+  },
+  "worst": {
+   "basic": -584,
+   "smart": -313,
+   "keel": -278
+  },
+  "breaches": {
+   "basic": 21,
+   "smart": 1,
+   "keel": 0
+  },
+  "fills": {
+   "basic": 18.2,
+   "smart": 7.0,
+   "keel": 13.7
+  }
+ },
+ "ETH": {
+  "from": "2026-01-30",
+  "to": "2026-12-28",
+  "all": {
+   "days": 316,
+   "basic": -31.9,
+   "smart": -4.2,
+   "keel": -15.0
+  },
+  "sideways": {
+   "days": 147,
+   "basic": 37.3,
+   "smart": 16.7,
+   "keel": 21.0
+  },
+  "bullish": {
+   "days": 60,
+   "basic": -33.4,
+   "smart": 1.7,
+   "keel": -24.9
+  },
+  "bearish": {
+   "days": 71,
+   "basic": -45.6,
+   "smart": -10.2,
+   "keel": -53.5
+  },
+  "breakout": {
+   "days": 38,
+   "basic": -271.1,
+   "smart": -82.7,
+   "keel": -67.0
+  },
+  "worst": {
+   "basic": -534,
+   "smart": -269,
+   "keel": -282
+  },
+  "breaches": {
+   "basic": 41,
+   "smart": 0,
+   "keel": 0
+  },
+  "fills": {
+   "basic": 29.1,
+   "smart": 7.1,
+   "keel": 9.4
+  }
+ },
+ "XAUT": {
+  "from": "2026-10-28",
+  "to": "2026-12-28",
+  "all": {
+   "days": 49,
+   "basic": -6.8,
+   "smart": -10.0,
+   "keel": -23.3
+  },
+  "sideways": {
+   "days": 23,
+   "basic": 12.3,
+   "smart": 18.0,
+   "keel": 1.3
+  },
+  "bullish": {
+   "days": 6,
+   "basic": -6.0,
+   "smart": -7.7,
+   "keel": -34.5
+  },
+  "bearish": {
+   "days": 12,
+   "basic": -0.2,
+   "smart": -9.5,
+   "keel": -37.4
+  },
+  "breakout": {
+   "days": 8,
+   "basic": -71.8,
+   "smart": -93.1,
+   "keel": -64.3
+  },
+  "worst": {
+   "basic": -133,
+   "smart": -150,
+   "keel": -162
+  },
+  "breaches": {
+   "basic": 0,
+   "smart": 0,
+   "keel": 0
+  },
+  "fills": {
+   "basic": 7.2,
+   "smart": 7.4,
+   "keel": 11.5
+  }
+ }
+}

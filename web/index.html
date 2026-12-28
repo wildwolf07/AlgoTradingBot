@@ -30,10 +30,11 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:right;
 <fieldset><legend>Run for</legend><div class="chips" id="hours"></div></fieldset>
 <fieldset><legend>Trade on</legend><div class="chips" id="paper"></div></fieldset>
 <fieldset id="pinbox" hidden><legend><label for="pin">PIN for the demo account</label></legend><input type="password" id="pin" autocomplete="off"></fieldset>
-<button id="go">Start bot</button><p class="err" id="err" role="alert"></p></section></form>
+<button id="go">Start bot</button><p class="err" id="err" role="alert"></p></section>
+<section id="proof" hidden><details><summary><b>How it did in testing</b></summary><p class="mut" id="ptext"></p><table id="ptab"></table></details></section></form>
 <div id="live" hidden>
 <div class="grid two"><section><p class="mut" id="st" aria-live="polite"></p><p class="big" id="pnl"></p><p class="mut" style="margin-bottom:12px">Net result now, after fees</p><div id="facts"></div></section>
-<section><h2>What happens if price moves</h2><div class="key"><span><i style="color:var(--blue)"></i>With options</span><span><i style="color:var(--orange)"></i>Grid alone</span></div><div id="pay"></div><p class="tip mut" id="tip"></p></section></div><div style="height:12px"></div>
+<section id="paybox"><h2>What happens if price moves</h2><div class="key"><span><i style="color:var(--blue)"></i>With options</span><span><i style="color:var(--orange)"></i>Grid alone</span></div><div id="pay"></div><p class="tip mut" id="tip"></p></section></div><div style="height:12px"></div>
 <div class="grid two"><section><h2>What the bot did and why</h2><ul id="feed"></ul></section>
 <section><h2>Open positions and orders</h2><div id="book"></div></section></div>
 <div class="bar"><button class="stop" id="stop">Stop and close everything</button><button class="link" id="again" hidden>Set up a new bot</button></div></div>
@@ -48,6 +49,12 @@ let sid=new URLSearchParams(location.search).get('s'),timer,last,busy=0,needPin
 const store={get:()=>{try{return sessionStorage.pin||''}catch{return ''}},set:v=>{try{sessionStorage.pin=v}catch{}}}
 async function api(p,o={}){const r=await fetch(p,{...o,headers:{'content-type':'application/json','x-pin':store.get()}});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(typeof d.detail=='string'?d.detail:'Request failed ('+r.status+')');return d}
 api('/api/status').then(s=>{chips('paper',[['','Delta demo account'],['1','Paper']],s.demo_ready?'':'1');needPin=s.pin;$('pinbox').hidden=!s.pin;if(!s.demo_ready)document.querySelector('input[name=paper]').disabled=true}).catch(e=>$('err').textContent=e.message)
+let ev={};function proof(){const e=ev[val('asset')];$('proof').hidden=!e;if(!e)return
+ $('ptext').textContent=`Average result per day on $10,000 with a $300 limit, ${e.from} to ${e.to}, after trading costs but not funding. The bot had not seen this period. Every version lost money on average: options cut big losses, they don't create profit.`+(val('asset')=='XAUT'?' For gold, options cost more than they saved.':'')
+ const r=[['','Basic grid','No options','Keel']];for(const [k,n] of [['all','All days'],['sideways','Sideways'],['bullish','Rising'],['bearish','Falling'],['breakout','Breakouts']])r.push([`${n} (${e[k].days})`,...['basic','smart','keel'].map(c=>usd(e[k][c],0))])
+ r.push(['Worst day',...['basic','smart','keel'].map(c=>usd(e.worst[c],0))],['Days past limit',...['basic','smart','keel'].map(c=>e.breaches[c])])
+ $('ptab').replaceChildren(...r.map((x,i)=>{const t=el('tr');t.append(...x.map(c=>el(i?'td':'th',c)));return t}))}
+api('/api/evidence').then(e=>{ev=e;proof()}).catch(()=>{});$('asset').addEventListener('change',proof)
 $('setup').onsubmit=async e=>{e.preventDefault();$('err').textContent='';$('go').disabled=true;if(needPin)store.set($('pin').value)
  try{const c=+val('capital');const r=await api('/api/start',{method:'POST',body:JSON.stringify({asset:val('asset'),capital:c,max_loss:c*val('risk'),hours:+val('hours'),paper:!!val('paper')})});sid=r.sid;history.replaceState(0,'','?s='+sid);show()}catch(x){$('err').textContent=x.message}$('go').disabled=false}
 $('stop').onclick=async()=>{$('stop').disabled=true;$('stop').textContent='Closing positions…';try{await api(`/api/session/${sid}/stop`,{method:'POST'})}catch(e){$('stop').disabled=false;$('stop').textContent='Stop and close everything';$('st').textContent=e.message}}
@@ -58,11 +65,11 @@ function rows(box,list){box.replaceChildren(...list.map(([a,b])=>{const d=el('di
 const names={starting:'Reading the market and buying protection',trading:'Trading',closing:'Closing positions',done:'Finished',error:'Needs attention'}
 function draw(v){const s=v.summary,net=s?s.net:v.equity;$('mode').textContent=v.broker;$('st').textContent=(names[v.state]||v.state)+' · '+v.config.asset+' '+(v.spot?num(v.spot):'')
  $('pnl').textContent=usd(net);$('pnl').className='big '+(net<-.005?'neg':net>.005?'pos':'')
- rows($('facts'),s?[['Fees paid',usd(s.fees)],['Options, net',usd(s.options)],['Grid and closing trades, net',usd(s.net-s.options)],['Grid fills',s.grid_fills],['Option fills',s.option_fills],['Orders placed',s.orders],['Time actively trading',Math.round(s.active*100)+'%'],['Your limit was',usd(-s.max_loss)]]:[['Worst case at any price',v.worst!=null?usd(v.worst):'Working it out'],['Your limit',usd(-v.config.max_loss)],['Fees so far',usd(v.fees)],['Grid fills',v.grid_fills],['Option fills',v.option_fills],['AI forecast, daily move',v.sigma?(v.sigma*100).toFixed(1)+'%':'Working it out']])
+ rows($('facts'),s?[['Fees paid',usd(s.fees)],['Options, net',usd(s.options)],['Grid and closing trades, net',usd(s.net-s.options)],['Grid fills',s.grid_fills],['Option fills',s.option_fills],['Orders placed',s.orders],['Time actively trading',Math.round(s.active*100)+'%'],['Your limit was',usd(-s.max_loss)]]:[['Worst case at option expiry',v.worst!=null?usd(v.worst):'Working it out'],['Your limit',usd(-v.config.max_loss)],['Fees so far',usd(v.fees)],['Grid fills',v.grid_fills],['Option fills',v.option_fills],['AI forecast, daily move',v.sigma?(v.sigma*100).toFixed(1)+'%':'Working it out']])
  const f=$('feed'),n=v.feed.slice().reverse();f.replaceChildren(...n.map(x=>{const l=el('li');l.append(el('time',new Date(x.t*1000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'})),document.createTextNode(x.text));return l}))
  const b=v.legs.map(l=>[`${l.qty>0?'Own':'Sold'} ${Math.abs(l.qty)} ${l.cp=='P'?'puts':'calls'} at ${num(l.strike)}`,`paid ${num(l.paid)}, now ${l.mark?num(l.mark):'?'}`]);if(v.futures)b.unshift([`Futures ${v.futures>0?'long':'short'}`,Math.abs(v.futures)+' contracts'])
  v.orders.forEach(o=>b.push([(o.side=='buy'?'Buy':'Sell')+' order',`${o.size} at ${num(o.price)}`]));rows($('book'),b.length?b:[['Nothing open','']])
- payoff(v);const end=v.state=='done'||v.state=='error';$('stop').hidden=end;$('again').hidden=!end;if(end)clearInterval(timer)}
+ payoff(v);const end=v.state=='done'||v.state=='error';$('stop').hidden=end;$('paybox').hidden=end;$('again').hidden=!end;if(end)clearInterval(timer)}
 function payoff(v){const g=v.grid;if(!g){$('pay').replaceChildren(el('p',v.state=='starting'?'Appears once protection is in place.':'No grid open.','mut'));$('tip').textContent='';return}
  const cv=v.config.asset=='ETH'?.01:.001,W=480,H=230,L=52,B=24,lo=g.center*2-(g.center+g.step*g.levels*2.2),hi=g.center+g.step*g.levels*2.2
  const base=x=>{const d=Math.abs(x-g.center),j=Math.min(g.levels,Math.floor(d/g.step+1e-9));return -g.lot*(j*d-g.step*j*(j+1)/2)},opt=x=>v.legs.reduce((a,l)=>a+l.qty*cv*(Math.max(0,l.cp=='C'?x-l.strike:l.strike-x)-l.paid),0)
@@ -70,7 +77,7 @@ function payoff(v){const g=v.grid;if(!g){$('pay').replaceChildren(el('p',v.state
  const X=x=>L+(x-lo)/(hi-lo)*(W-L-8),Y=y=>8+(mx-y)/(mx-mn)*(H-B-8),path=q=>q.map((y,i)=>(i?'L':'M')+X(xs[i]).toFixed(1)+' '+Y(y).toFixed(1)).join('')
  const N='http://www.w3.org/2000/svg',s=document.createElementNS(N,'svg');s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.setAttribute('role','img');s.setAttribute('aria-label','Result at option expiry by price, with and without options, assuming no grid profit')
  const add=(t,o,tx)=>{const e=document.createElementNS(N,t);for(const k in o)e.setAttribute(k,o[k]);if(tx)e.textContent=tx;s.append(e);return e}
- for(const y of [0,-v.config.max_loss]){add('line',{x1:L,x2:W-8,y1:Y(y),y2:Y(y),stroke:y?'var(--bad)':'var(--axis)','stroke-dasharray':y?'4 4':''});add('text',{x:L-6,y:Y(y)+4,'text-anchor':'end'},usd(y,0))}add('text',{x:W-8,y:Y(-v.config.max_loss)-5,'text-anchor':'end'},'Your limit')
+ for(const y of [0,-v.config.max_loss]){add('line',{x1:L,x2:W-8,y1:Y(y),y2:Y(y),stroke:y?'var(--bad)':'var(--axis)','stroke-dasharray':y?'4 4':''});add('text',{x:L-6,y:Y(y)+4,'text-anchor':'end'},usd(y,0))}add('text',{x:W-8,y:Y(-v.config.max_loss)+14,'text-anchor':'end'},'Your limit')
  ;[lo+(hi-lo)*.1,g.center,hi-(hi-lo)*.1].forEach(x=>add('text',{x:X(x),y:H-6,'text-anchor':'middle'},num(Math.round(x))))
  add('path',{d:path(a),fill:'none',stroke:'var(--orange)','stroke-width':2});add('path',{d:path(c),fill:'none',stroke:'var(--blue)','stroke-width':2});const h=add('line',{y1:8,y2:H-B,stroke:'var(--mut)',x1:X(v.spot),x2:X(v.spot)})
  const at=x=>{x=Math.max(lo,Math.min(hi,x));const i=Math.round((x-lo)/(hi-lo)*120);h.setAttribute('x1',X(xs[i]));h.setAttribute('x2',X(xs[i]));$('tip').textContent=`At ${num(Math.round(xs[i]))}: ${usd(c[i],0)} with options, ${usd(a[i],0)} grid alone, before grid profits`}
