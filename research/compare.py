@@ -58,12 +58,12 @@ def smart(T, P, tick, plan, opts):
     op = sum(l.payoff(st) for l in legs) - prem - ofee
     return fin + op, fills + r.fills, fees + r.fees, mn, rolls, False, op
 
-DEF = dict(brk=.5, maxroll=4, rule="blend", widths=[.9, 1.3, 1.8], levels=[3, 5, 8], structures=["wings", "funded"], short=.5, ra=.15)
+DEF = dict(brk=.5, maxroll=4, rule="blend", widths=[.9, 1.3, 1.8], levels=[5], structures=["funded", "wings"], short=[.25, .5, .9], ra=.15)
 def run(a, part, over={}, D=None):
     O = DEF | over; T, P, F, opt, V = D or load(a); tick = {"BTC": .5, "ETH": .05, "XAUT": .01}[a]
     ex = sorted(e for e in opt if (e - 86400) in V.index); cut = len(ex) // 2
     ex = ex[:cut] if part == "dev" else ex[cut:]; out = []
-    S = Settings(widths=tuple(O["widths"]), levels=tuple(O["levels"]), structures=tuple(O["structures"]), short_frac=O["short"], risk_aversion=O["ra"])
+    S = Settings(widths=tuple(O["widths"]), levels=tuple(O["levels"]), structures=tuple(O["structures"]), short_fracs=tuple(O["short"]), risk_aversion=O["ra"])
     for e in ex:
         t, p = bars(T, P, e - 86400, e)
         if len(p) < 1400: continue

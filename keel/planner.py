@@ -43,9 +43,9 @@ class Plan:
 @dataclass(frozen=True)
 class Settings:
     widths: tuple = (0.9, 1.3, 1.8)
-    levels: tuple = (3, 5, 8)
-    structures: tuple = ("wings", "funded")
-    short_frac: float = 0.5
+    levels: tuple = (5,)
+    structures: tuple = ("funded", "wings")   # preference order
+    short_fracs: tuple = (0.25, 0.5, 0.9)   # how much to sell against the wings; the model picks
     min_step_fee_mult: float = 6.0   # a round trip must earn at least this many maker fees
     risk_aversion: float = 0.15
 
@@ -56,7 +56,7 @@ def _nearest(qs, cp, target, side):
     return min(c, key=lambda q: abs(q.strike - target)) if c else None
 
 
-def _legs(kind, grid, qs, spot, s: Settings):
+def _legs(kind, grid, qs, spot, short_frac):
     if kind == "none":
         return ()
     n = grid.lot * grid.levels
@@ -75,7 +75,7 @@ def _legs(kind, grid, qs, spot, s: Settings):
         sp = _nearest(qs, "P", spot - w, -1); sc = _nearest(qs, "C", spot + w, 1)
         if not sp or not sc or sp.strike <= p.strike or sc.strike >= c.strike:
             return None
-        k = n * s.short_frac
+        k = n * short_frac
         add(p, k); add(c, k); add(sp, -k); add(sc, -k)
     return tuple(Leg(q.cp, q.strike, q.expiry, qty, q.ask if qty > 0 else q.bid, q.symbol)
                  for q, qty in legs.values() if qty)
@@ -107,15 +107,18 @@ def make_plan(spot, sigma, quotes, budget, max_notional, costs=Costs(), s=Settin
                 if step < s.min_step_fee_mult * costs.maker * spot:
                     continue
                 g = Grid(center or spot, step, m, 1.0)
-                legs = _legs(kind, g, quotes, spot, s)
-                if legs is None:
-                    continue
-                p = evaluate(g, legs, spot, sigma, costs, kind, s)
-                k = min(budget / -p.worst, max_notional / (m * spot))
-                # P&L is linear in size, so scale the unit plan
-                score = k * (p.ev + s.risk_aversion * p.cvar) / budget
-                if best is None or score > best[0]:
-                    best = (score, k, p)
+                for sf in (s.short_fracs if kind == "funded" else (0,)):
+                    legs = _legs(kind, g, quotes, spot, sf)
+                    if legs is None:
+                        continue
+                    p = evaluate(g, legs, spot, sigma, costs, kind, s)
+                    k = min(budget / -p.worst, max_notional / (m * spot))
+                    # P&L is linear in size, so scale the unit plan
+                    score = k * (p.ev + s.risk_aversion * p.cvar) / budget
+                    if best is None or score > best[0]:
+                        best = (score, k, p)
+        if best:
+            break          # structures are in order of preference; later ones are fallbacks
     if best is None:
         return None
     _, k, p = best
