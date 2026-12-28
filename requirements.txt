@@ -12,3 +12,5 @@ soupsieve==4.1.6
 threadpoolctl==3.8.0
 typing_extensions==4.16.0
 urllib3==2.8.1
+polars==2.2.0
+websockets==17.4
