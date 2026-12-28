@@ -22,10 +22,16 @@ class Result:
 
 class GridRun:
     """Ledger for a grid with inventory; used per range within a cycle."""
-    def __init__(self, grid: Grid, costs: Costs, tick: float):
+    def __init__(self, grid: Grid, costs: Costs, tick: float, pos=0.0, price=0.0):
         self.g, self.c, self.tick = grid, costs, tick
-        self.level = 0; self.cash = 0.0; self.pos = 0.0; self.fills = 0; self.fees = 0.0
+        self.level = 0; self.cash = -pos * price; self.pos = pos; self.fills = 0; self.fees = 0.0
         self._set()
+
+    def close_part(self, qty, x):
+        """Close qty (signed like pos) at market."""
+        px = x * (1 - self.c.slip) if qty > 0 else x * (1 + self.c.slip)
+        f = abs(qty) * px * self.c.taker
+        self.cash += qty * px - f; self.fees += f; self.pos -= qty
 
     def _set(self):
         g, L = self.g, self.level

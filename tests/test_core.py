@@ -69,3 +69,16 @@ def test_sim_matches_identity():
     for _ in range(5000):
         x += r.choice((-1, 1)); run.to(x + 1e-9 * (1 if x > g.center + run.level else -1))
     assert math.isclose(run.equity(x), .5 * (run.fills - (x - 100) ** 2), abs_tol=1e-4)
+
+from keel.core import breakout_plan
+def test_breakout_action_never_breaks_budget():
+    r = random.Random(5); n = 0
+    for _ in range(300):
+        p = make_plan(100_000, r.uniform(.012, .04), chain(iv=r.uniform(.3, .9)), 300, 10_000)
+        if not p: continue
+        g = p.grid; up = r.choice((-1, 1)); x = g.center + up * g.step * (g.levels + .5); inv = g.inventory(up * g.levels)
+        pnl = g.open_loss(x); left = 300 + pnl
+        keep, lot = breakout_plan(x, g.step, g.levels, p.legs, inv, left, g.lot); n += 1
+        ng = Grid(x, g.step, g.levels, lot) if lot else None
+        assert pnl + min(book_pnl(y, ng, p.legs, keep, x) for y in range(0, 300_000, 500)) >= -300.01
+    assert n > 200

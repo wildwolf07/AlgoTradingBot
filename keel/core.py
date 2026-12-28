@@ -79,7 +79,7 @@ def worst_case(grid: Grid | None, legs, inventory=0.0, entry=0.0, cap=3.0):
     slope beyond the last kink is checked by the end points: an uncovered short
     option or unhedged inventory shows up as a huge loss at x=0 or x=cap*centre.
     """
-    ref = grid.center if grid else (entry or legs[0].strike)
+    ref = grid.center if grid else (entry or (legs[0].strike if legs else 1.0))
     xs = {0.0, cap * ref} | {l.strike for l in legs}
     if grid:
         for i in range(1, grid.levels + 1):
@@ -131,3 +131,20 @@ def fit_lot(center, step, levels, legs, budget, max_lot, inventory=0.0, entry=0.
         mid = (lo + hi) / 2
         lo, hi = (mid, hi) if ok(mid) else (lo, mid)
     return lo
+
+
+def breakout_plan(price, step, levels, legs, inventory, left, max_lot):
+    """What to do with the losing futures side after price leaves the grid.
+
+    Closing it all turns the kept option into a trend position, but a snap-back would
+    then lose on both. So close only the largest share whose worst case, at every price,
+    still fits `left` (loss budget remaining with futures marked at `price`), then add
+    the largest new grid that fits too. Returns (inventory to keep, new lot)."""
+    for closed in (1.0, .75, .5, .25, 0.0):
+        keep = inventory * (1 - closed)
+        lot = fit_lot(price, step, levels, legs, left, max_lot, keep, price)
+        if lot > 0: return keep, lot
+    for closed in (1.0, .75, .5, .25):
+        keep = inventory * (1 - closed)
+        if worst_case(None, legs, keep, price)[0] >= -left: return keep, 0.0
+    return inventory, 0.0      # fully hedged as it stands: holding cannot make it worse
