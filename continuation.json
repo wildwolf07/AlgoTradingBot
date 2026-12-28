@@ -1,0 +1,52 @@
+{
+  "BTCUSD": {
+    "training_survivors": 1890,
+    "test_survivors": 938,
+    "holds": 2,
+    "offer": {
+      "always_close": 0,
+      "always_hold": -5.243167476200428,
+      "model": -0.04005692538513439,
+      "matched_random_expectation": -0.011179461569723726,
+      "paired_interval": [
+        -0.1045872894987322,
+        0.0
+      ]
+    },
+    "standard": {
+      "always_close": 0,
+      "always_hold": 0.5876427583411501,
+      "model": -0.02747696802905763,
+      "matched_random_expectation": 0.001252969633989659,
+      "paired_interval": [
+        -0.07375353925917284,
+        0.0
+      ]
+    }
+  },
+  "ETHUSD": {
+    "training_survivors": 1833,
+    "test_survivors": 915,
+    "holds": 4,
+    "offer": {
+      "always_close": 0,
+      "always_hold": -5.169427575126058,
+      "model": -0.07106653822849456,
+      "matched_random_expectation": -0.02259859049235435,
+      "paired_interval": [
+        -0.1512236736320174,
+        -0.004062029010974689
+      ]
+    },
+    "standard": {
+      "always_close": 0,
+      "always_hold": 0.6467472882619203,
+      "model": -0.04527418850171861,
+      "matched_random_expectation": 0.0028273105497788865,
+      "paired_interval": [
+        -0.1035009704763261,
+        0.0023961838115221915
+      ]
+    }
+  }
+}

@@ -1,0 +1,85 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pulse · Delta session lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1117;color:#ecf4fa;font:15px/1.45 system-ui;font-variant-numeric:tabular-nums}main{width:min(100%,530px);margin:0 auto;padding:20px}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}header{padding-bottom:16px;border-bottom:1px solid #27333b;font-weight:750;letter-spacing:2px}
+small,label,p,summary,li{color:#adc0ce;font-size:13px}small{letter-spacing:.5px}h1{font-size:30px;letter-spacing:-1px;margin:20px 0 4px}p{margin:4px 0 16px}
+em{color:#6de2bf;font-style:normal}form,.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+input,select,button{width:100%;background:#17232e;border:1px solid #31404e;border-radius:10px;padding:11px;color:white;font:inherit;font-size:16px;margin-top:5px}button{background:#73e8c3;color:#09251f;cursor:pointer;font-weight:700;padding:14px}button:disabled{opacity:.5}
+details,button,form p,.full{grid-column:1/-1}summary{cursor:pointer;padding:10px 0}article{border:1px solid #243442;border-radius:12px;padding:12px;background:#111c25;overflow-wrap:anywhere}
+strong{display:block;font-size:18px;margin-top:4px}ul{padding:0;list-style:none}li{border-top:1px solid #27333b;padding:10px 0;display:flex;gap:15px}li em{min-width:36px}svg{width:100%;height:105px;margin:10px 0}#stop{background:#ffaea5;color:#43120d}#net{font-size:36px;letter-spacing:-1px}#error{color:#ffaea5}#signal{margin-top:10px}form[hidden],section[hidden]{display:none}
+</style>
+<main>
+<header><span><em>∿</em> PULSE</span><small>DELTA / SESSION LAB</small></header>
+<section id="setup"><h1>Trade your view</h1><p>One lot at a time. Set your limits before you start.</p>
+<form id="plan">
+<label>Environment<select name="mode"><option>Replay</option><option disabled id="demo">Demo</option></select></label>
+<label>Contract<select name="asset"><option>BTCUSD</option><option>ETHUSD</option></select></label>
+<label>Direction<select name="direction"><option>Both</option><option>Long</option><option>Short</option></select></label>
+<label>Entry style<select name="style"><option>Adaptive</option><option>Pullback</option><option>Breakout</option><option>Bounce</option></select></label>
+<label>Capital · USD<input name="capital" type="number" required min="10" max="10000" value="100"></label>
+<label>Loss limit · USD<input name="loss" type="number" required min=".1" max="500" step=".1" value="3"></label>
+<label>Minutes<input name="minutes" type="number" required min="25" max="120" value="120"></label>
+<label>Profit goal · USD<input name="goal" type="number" required min=".1" max="1000" step=".1" value="4"></label>
+<details><summary>Session limits · 1× leverage, 4 trades by default</summary><div class="grid">
+<label>Leverage<input name="leverage" type="number" min="1" max="5" value="1"></label>
+<label>Max trades<input name="trades" type="number" min="1" max="10" value="4"></label>
+<label>Invalidation price · one way only<input name="wrong" type="number" min="0" step="any" value="0"></label>
+<label>After 3 losses<select name="streak"><option>Break</option><option>End</option></select></label>
+</div></details>
+<label class="full" id="dates">Replay window · UTC<select name="block"></select></label>
+<button id="start">Start replay →</button>
+<p id="hint"></p>
+</form></section>
+<section id="live" hidden>
+<h1 id="title"></h1><p id="meta"></p>
+<small>REALIZED NET · USD</small><strong id="net"></strong>
+<svg viewBox="0 0 460 100" preserveAspectRatio="none" aria-label="Underlying price"><path d="M0 50H460" stroke="#31404e" stroke-dasharray="4 5"/><polyline id="chart" fill="none" stroke="#73e8c3" stroke-width="2"/></svg>
+<div class="grid" id="metrics"></div><article id="signal"></article>
+<button id="stop">Stop & close position</button><button id="again">New session →</button>
+<h3>Decision log</h3><ul id="feed"></ul>
+</section><p id="error"></p>
+</main>
+<script>
+const $=id=>document.getElementById(id), f=$('plan'), money=n=>n.toFixed(4)
+let setup=false
+for(let i=720;i<1080;i++)f.block.add(new Option(new Date((1798416000-(1080-i)*7200)*1000).toISOString().slice(5,16).replace('T',' · '),i,i===785,i===785))
+function mode(){
+ const replay=f.mode.value==='Replay'
+ $('dates').hidden=!replay
+ $('start').textContent=replay?'Start replay →':'Start demo orders →'
+ $('hint').textContent=replay?'Historical simulation · 1 min in 0.2 s. Default window chosen for signal activity. Demo requires server keys.':'Isolated testnet account only. Stops can slip. Keep this server running and monitor Delta. No real funds.'
+}
+f.mode.onchange=mode;mode()
+async function post(path,body){
+ const res=await fetch(path,{method:'POST',body:JSON.stringify(body)})
+ const data=await res.json()
+ if(!res.ok) throw Error(data.error||'Request failed')
+}
+f.onsubmit=async e=>{e.preventDefault();try{await post('/start',Object.fromEntries(new FormData(f)));setup=false;await poll()}catch(e){$('error').textContent=e.message}}
+$('stop').onclick=async()=>{try{await post('/stop',{});$('stop').textContent='Closing…'}catch(e){$('error').textContent=e.message}}
+$('again').onclick=()=>{setup=true;$('live').hidden=true;$('setup').hidden=false}
+async function poll(){
+ try{
+ const {demo,session:s}=await (await fetch('/state')).json()
+ $('demo').disabled=!demo;$('error').textContent=''
+ if(!s||setup)return
+ const end=['Review','Complete'].includes(s.status)
+ $('setup').hidden=true;$('live').hidden=false
+ $('title').textContent=s.status==='Complete'?'Session summary':s.status==='Review'?'Check session':s.asset
+ $('meta').textContent=[s.mode,s.asset,s.status,s.elapsed+' / '+s.minutes+' min'].join(' · ')
+ $('net').textContent=money(s.net);$('net').style.color=s.net<0?'#ffaea5':'#73e8c3'
+ const lo=Math.min(...s.prices),hi=Math.max(...s.prices)
+ $('chart').setAttribute('points',s.prices.map((v,i)=>[460*i/Math.max(1,s.prices.length-1),95-90*(v-lo)/(hi-lo||1)].join(',')).join(' '))
+ $('metrics').replaceChildren()
+ for(const [k,v] of [['Position',s.position],['Orders',s.orders],['Completed / missed',s.trades+' / '+s.missed],['Open P&L est.',money(s.open)],[s.mode==='Replay'?'Fees + friction':'Fill commissions',money(s.fees)],['Potential fee saving',money(s.saved)],['Standard net est.',money(s.standard)],['With waiver est.',money(s.standard+s.saved)],[s.asset+' · USD',s.price??'—'],['Offer clock',s.clock==null?'—':s.clock+' s']]){
+ let a=document.createElement('article'),b=document.createElement('small'),c=document.createElement('strong')
+ b.textContent=k;c.textContent=v;a.append(b,c);$('metrics').append(a)}
+ $('signal').textContent=s.signal||'Waiting for a complete observation'
+ $('stop').hidden=end;$('again').hidden=!end
+ if(end)$('stop').textContent='Stop & close position'
+ $('feed').replaceChildren(...s.events.map(e=>{let l=document.createElement('li'),t=document.createElement('em');t.textContent=e.at+'m';l.append(t,e.text);return l}))
+ }catch(e){$('error').textContent='Server unavailable. Check any open positions directly on Delta demo.'}
+}
+poll();setInterval(poll,500)
+</script></html>
