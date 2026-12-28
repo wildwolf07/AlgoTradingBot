@@ -155,7 +155,7 @@ class PaperBroker:
         self.bal -= sg * price * n * opt + fee
         o |= {"state": "closed", "unfilled_size": 0, "average_fill_price": str(price)}
         self.orders.pop(o["id"], None)
-        self.done.append({"id": next(self.ids), "order_id": o["id"], "client_order_id": o["client_order_id"], "side": o["side"], "size": o["size"],
+        self.done.append({"id": next(self.ids), "order_id": str(o["id"]), "side": o["side"], "size": str(o["size"]),
                           "price": str(price), "commission": str(fee * 1.18), "role": role, "product_symbol": o["product_symbol"],
                           "created_at": time.time()})
 

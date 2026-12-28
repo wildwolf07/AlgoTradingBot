@@ -42,7 +42,7 @@ class Bot:
         self.state, self.feed, self.grid, self.legs = "starting", [], None, []
         self.orders, self.level, self.n, self.gen = {}, 0, 0, 0
         self.cash = self.fut = self.fees = self.opt_cash = 0.0
-        self.optpos, self.marks, self.seen = {}, {}, set()
+        self.optpos, self.marks, self.seen, self.filled, self.gone = {}, {}, set(), {}, {}
         self.grid_fills = self.opt_fills = self.orders_sent = self.breakouts = 0
         self.started = time.time(); self.ends = self.started + cfg.hours * 3600
         self.active_s = 0.0; self.read = None; self.sigma = None; self.stop_flag = False
@@ -66,16 +66,18 @@ class Bot:
     async def sync(self):
         """Book new fills into the ledger. The exchange, not our memory, is the truth."""
         for x in await self.br.fills((self.started - 5) * 1e6):
-            if x["id"] in self.seen or not str(x.get("client_order_id") or self.orders_by_id.get(x.get("order_id"), "")).startswith(self.sid): continue
-            self.seen.add(x["id"]); s = x["product_symbol"]; q = int(x["size"]) * (1 if x["side"] == "buy" else -1)
+            cid = self.orders_by_id.get(str(x["order_id"]))       # fills carry the order id only, as a string
+            if x["id"] in self.seen or cid is None: continue
+            oid = str(x["order_id"]); self.filled[oid] = self.filled.get(oid, 0) + int(float(x["size"]))
+            self.seen.add(x["id"]); s = x["product_symbol"]; q = int(float(x["size"])) * (1 if x["side"] == "buy" else -1)
             fee = abs(f(x.get("commission"))); v = q * f(x["price"]); self.fees += fee
-            if s == self.sym: self.fut += q; self.cash -= v * self.cv + fee; self.grid_fills += "-g" in str(x.get("client_order_id") or self.orders_by_id.get(x.get("order_id"), ""))
+            if s == self.sym: self.fut += q; self.cash -= v * self.cv + fee; self.grid_fills += "-g" in cid
             else: self.optpos[s] = self.optpos.get(s, 0) + q; self.cash -= v * self.ocv + fee; self.opt_cash -= v * self.ocv + fee; self.opt_fills += 1
 
     async def send(self, sym, side, size, tag, **kw):
         cid = self.cid(tag); o = await self.br.place(sym, side, size, cid, **kw)
-        self.orders_by_id[o["id"]] = cid; self.orders_sent += 1
-        return o | {"client_order_id": cid}
+        self.orders_by_id[str(o["id"])] = cid; self.orders_sent += 1
+        return o | {"client_order_id": cid, "size": int(size)}
 
     async def refresh_marks(self):
         ts = await asyncio.gather(*[self.demo.ticker(s) for s in [self.sym] + [s for s, q in self.optpos.items() if q]])
@@ -172,15 +174,24 @@ class Bot:
 
     async def track(self):
         """Advance the level for every grid order that has completed."""
-        live = {o["id"] for o in await self.br.open_orders()}; await self.sync()
-        for k in sorted([k for k, o in self.orders.items() if o["id"] not in live], key=lambda k: abs(k[1] - self.level)):
-            self.orders.pop(k); self.level += -1 if k[0] == "buy" else 1
-            self.say("fill", f"{'Bought' if k[0] == 'buy' else 'Sold'} {self.lots} at {self.px(self.grid.center + k[1] * self.grid.step):,.2f}. Next: sell higher, buy lower.")
+        live = {str(o["id"]) for o in await self.br.open_orders()}; await self.sync()
+        for k in sorted([k for k, o in self.orders.items() if str(o["id"]) not in live], key=lambda k: abs(k[1] - self.level)):
+            o = self.orders[k]; got = self.filled.get(str(o["id"]), 0)
+            if got < o["size"]:            # gone but not (fully) filled: give fills a moment to arrive, then re-place the rest
+                self.gone[k] = self.gone.get(k, 0) + 1
+                if self.gone[k] < 5: continue
+                self.gone.pop(k); self.orders.pop(k); self.say("warn", f"Delta cancelled a {k[0]} order. Placing it again.")
+                p = self.px(self.grid.center + k[1] * self.grid.step)
+                try: self.orders[k] = await self.send(self.sym, k[0], o["size"] - got, f"g{self.gen}{k[0][0]}{k[1]}", price=p)
+                except ApiError as e: self.say("warn", f"Could not re-place it ({e.code}). Trying again shortly.")
+                continue
+            self.gone.pop(k, None); self.orders.pop(k); self.level += -1 if k[0] == "buy" else 1
+            self.say("fill", f"{'Bought' if k[0] == 'buy' else 'Sold'} {self.lots} at {self.px(self.grid.center + k[1] * self.grid.step):,.2f}.")
 
     async def clear_grid(self):
         for o in await self.br.open_orders():
             if str(o.get("client_order_id")).startswith(self.sid): await self.br.cancel(o)
-        self.orders.clear(); await self.sync()
+        self.orders.clear(); self.gone.clear(); await self.sync()
 
     async def flatten_futures(self):
         for _ in range(5):

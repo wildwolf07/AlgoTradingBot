@@ -68,7 +68,7 @@ async def real_pause(n=6):
 
 def futures_cash(b):
     """Paper balance books option cash and base fees; add futures P&L and subtract the GST part."""
-    f = sum((1 if x["side"] == "sell" else -1) * x["size"] * .001 * float(x["price"]) for x in b.br.done if x["product_symbol"] == "BTCUSD")
+    f = sum((1 if x["side"] == "sell" else -1) * float(x["size"]) * .001 * float(x["price"]) for x in b.br.done if x["product_symbol"] == "BTCUSD")
     return f - sum(float(x["commission"]) for x in b.br.done) * (1 - 1 / 1.18)
 
 def test_missing_protection_shrinks_grid(make):
@@ -81,6 +81,14 @@ def test_missing_protection_shrinks_grid(make):
         await until(lambda: b.state == "trading" or t.done(), t); await real_pause()
         if b.grid: assert worst_case(b.grid, b.legs)[0] >= -400
         assert any("sized to the protection" in x["text"] for x in b.feed)
+        b.stop_flag = True; await asyncio.wait_for(t, 10); assert flat(b)
+    asyncio.run(go())
+
+def test_exchange_cancel_is_not_a_fill(make):
+    async def go():
+        w = World(); b = make(w); t = asyncio.create_task(b.run()); await until(lambda: b.state == "trading", t); await real_pause()
+        o = b.orders[("buy", -1)]; b.br.orders.pop(o["id"]); await until(lambda: any("cancelled" in x["text"] for x in b.feed), t)
+        assert b.level == 0 and b.fut == 0; await until(lambda: ("buy", -1) in b.orders, t)
         b.stop_flag = True; await asyncio.wait_for(t, 10); assert flat(b)
     asyncio.run(go())
 
