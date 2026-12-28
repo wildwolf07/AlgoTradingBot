@@ -103,3 +103,13 @@ def test_survives_api_outage(make):
 @pytest.mark.parametrize("bad", [dict(asset="DOGE"), dict(max_loss=6000), dict(leverage=50), dict(capital=1)])
 def test_limits_are_enforced(bad):
     with pytest.raises(ValueError): Config(**(dict(asset="BTC", capital=10_000, max_loss=400) | bad)).check()
+
+def test_short_session_buys_protection_to_match_its_grid(make):
+    async def go():
+        w = World(); b = make(w, hours=.5); t = asyncio.create_task(b.run()); await until(lambda: b.state == "trading", t)
+        need = b.grid.lot * b.grid.levels
+        for cp in "PC":
+            net = sum(l.qty for l in b.legs if l.cp == cp); assert need * .99 <= net <= need * 1.6, (cp, net, need)
+        assert worst_case(b.grid, b.legs)[0] >= -400
+        b.stop_flag = True; await asyncio.wait_for(t, 10); assert flat(b)
+    asyncio.run(go())

@@ -105,7 +105,9 @@ class Bot:
         day, trail, ai = await self.fc.daily_vol(self.live); T = (self.expiry - time.time()) / 86400
         self.sigma, self.trail = day, trail
         budget = self.cfg.max_loss + self.equity() - self.reserve
-        plan = make_plan(self.spot, day * sqrt(T), quotes, budget * .97, self.cfg.capital * self.cfg.leverage, self.costs)
+        # Short sessions use a narrow grid far inside the option strikes, so it can only be small; buy protection to match.
+        size = .4 if self.cfg.hours < 6 else 1.0
+        plan = make_plan(self.spot, day * sqrt(T), quotes, budget * .97 * size, self.cfg.capital * self.cfg.leverage * size, self.costs)
         if plan is None: raise RuntimeError("No plan fits the current option chain")
         r = self.read; iv = (r.iv or 0) / sqrt(365)
         view = "cheap" if iv and iv < day * .95 else "expensive" if iv > day * 1.05 else "fairly priced"
