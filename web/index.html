@@ -1,0 +1,79 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Keel grid bot</title>
+<style>
+:root{color-scheme:light dark;--bg:#f9f9f9;--card:#fff;--ink:#191919;--mut:#666;--line:#e7e7e7;--axis:#c2c2c2;--blue:#257de0;--orange:#f47230;--up:#006c10;--bad:#dc3c3d;--btn:#191919;--btnink:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#0b0b0b;--card:#191919;--ink:#efefef;--mut:#9c9c9c;--line:#303030;--axis:#474747;--blue:#338ced;--orange:#e76624;--up:#53c556;--bad:#eb6263;--btn:#efefef;--btnink:#191919}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1060px;margin:auto;padding:16px 16px 96px}h1{font-size:22px;margin:0}h2{font-size:15px;margin:0 0 10px}p{margin:0}
+header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:16px}.mut{color:var(--mut);font-size:14px}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+fieldset{border:0;padding:0;margin:0 0 18px}legend{font-weight:600;margin-bottom:8px;padding:0}.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips label{flex:1 1 60px;position:relative}.chips input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+#capital label{flex-basis:40%}.chips span{display:block;text-align:center;padding:12px 8px;border:1px solid var(--axis);border-radius:10px;min-height:46px}
+.chips input:checked+span{border:2px solid var(--blue);padding:11px 7px;font-weight:600}.chips input:focus-visible+span,button:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button{font:inherit;font-weight:600;border:0;border-radius:12px;padding:14px 18px;min-height:48px;cursor:pointer;background:var(--btn);color:var(--btnink);width:100%}button:disabled{opacity:.5;cursor:wait}
+button.stop{background:var(--bad);color:#fff}button.link{background:none;color:var(--ink);text-decoration:underline;padding:8px}
+.big{font-size:40px;font-weight:650;line-height:1.1}.pos{color:var(--up)}.neg{color:var(--bad)}.row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--line)}.row:first-of-type{border:0}
+.grid{display:grid;gap:12px}.grid section{margin:0}@media(min-width:820px){.two{grid-template-columns:1fr 1fr;align-items:start}#setup{max-width:480px;margin:auto}}
+svg{display:block;width:100%;height:auto;touch-action:pan-y}svg text{fill:var(--mut);font-size:12px}.key{display:flex;gap:16px;font-size:14px;margin-bottom:6px;flex-wrap:wrap}.key i{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+#feed{list-style:none;margin:0;padding:0;max-height:460px;overflow:auto}#feed li{padding:9px 0;border-top:1px solid var(--line)}#feed li:first-child{border:0}#feed time{color:var(--mut);font-size:13px;margin-right:8px}
+.err{color:var(--bad);margin-top:10px}.tip{min-height:22px;font-size:14px}.bar{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}.bar button{max-width:480px;display:block;margin:auto}
+input[type=password]{font:inherit;padding:11px;border-radius:10px;border:1px solid var(--axis);background:var(--card);color:var(--ink);width:100%}[hidden]{display:none!important}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:right;padding:6px 4px;border-top:1px solid var(--line)}td:first-child,th:first-child{text-align:left}summary{cursor:pointer;padding:8px 0}
+</style></head><body><main>
+<header><h1>Keel</h1><span class="mut" id="mode"></span></header>
+<form id="setup"><section>
+<p style="font-size:20px;font-weight:600;margin-bottom:4px">A grid bot with your loss limit built in</p><p class="mut" style="margin-bottom:20px">It buys dips, sells rises, and buys options to cushion big moves.</p>
+<fieldset><legend>Asset</legend><div class="chips" id="asset"></div></fieldset>
+<fieldset><legend>Amount</legend><div class="chips" id="capital"></div></fieldset>
+<fieldset><legend>Most you can lose</legend><div class="chips" id="risk"></div></fieldset>
+<fieldset><legend>Run for</legend><div class="chips" id="hours"></div></fieldset>
+<fieldset><legend>Trade on</legend><div class="chips" id="paper"></div></fieldset>
+<fieldset id="pinbox" hidden><legend><label for="pin">PIN for the demo account</label></legend><input type="password" id="pin" autocomplete="off"></fieldset>
+<button id="go">Start bot</button><p class="err" id="err" role="alert"></p></section></form>
+<div id="live" hidden>
+<div class="grid two"><section><p class="mut" id="st" aria-live="polite"></p><p class="big" id="pnl"></p><p class="mut" style="margin-bottom:12px">Net result now, after fees</p><div id="facts"></div></section>
+<section><h2>What happens if price moves</h2><div class="key"><span><i style="color:var(--blue)"></i>With options</span><span><i style="color:var(--orange)"></i>Grid alone</span></div><div id="pay"></div><p class="tip mut" id="tip"></p></section></div><div style="height:12px"></div>
+<div class="grid two"><section><h2>What the bot did and why</h2><ul id="feed"></ul></section>
+<section><h2>Open positions and orders</h2><div id="book"></div></section></div>
+<div class="bar"><button class="stop" id="stop">Stop and close everything</button><button class="link" id="again" hidden>Set up a new bot</button></div></div>
+</main><script>
+const $=i=>document.getElementById(i),usd=(x,d=2)=>(x<0?'-$':'$')+Math.abs(x).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}),num=x=>x.toLocaleString('en-US',{maximumFractionDigits:2})
+function el(t,txt,c){const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(c)e.className=c;return e}
+function chips(id,opts,def){$(id).replaceChildren(...opts.map(([v,t])=>{const l=el('label'),i=el('input');i.type='radio';i.name=id;i.value=v;i.checked=v==def;l.append(i,el('span',t));return l}))}
+const val=n=>document.querySelector(`input[name=${n}]:checked`).value
+chips('asset',[['BTC','Bitcoin'],['ETH','Ether'],['XAUT','Gold']],'BTC');chips('capital',[[1000,'$1,000'],[2000,'$2,000'],[5000,'$5,000'],[10000,'$10,000']],2000);chips('hours',[[.5,'30 min'],[24,'1 day'],[168,'1 week'],[720,'30 days']],24)
+function risks(){const c=+val('capital'),k=document.querySelector('input[name=risk]:checked')?.value||.05;chips('risk',[.03,.05,.1].map(p=>[p,usd(c*p,0)]),k)}risks();$('capital').onchange=risks
+let sid=new URLSearchParams(location.search).get('s'),timer,last,busy=0,needPin
+const store={get:()=>{try{return sessionStorage.pin||''}catch{return ''}},set:v=>{try{sessionStorage.pin=v}catch{}}}
+async function api(p,o={}){const r=await fetch(p,{...o,headers:{'content-type':'application/json','x-pin':store.get()}});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(typeof d.detail=='string'?d.detail:'Request failed ('+r.status+')');return d}
+api('/api/status').then(s=>{chips('paper',[['','Delta demo account'],['1','Paper']],s.demo_ready?'':'1');needPin=s.pin;$('pinbox').hidden=!s.pin;if(!s.demo_ready)document.querySelector('input[name=paper]').disabled=true}).catch(e=>$('err').textContent=e.message)
+$('setup').onsubmit=async e=>{e.preventDefault();$('err').textContent='';$('go').disabled=true;if(needPin)store.set($('pin').value)
+ try{const c=+val('capital');const r=await api('/api/start',{method:'POST',body:JSON.stringify({asset:val('asset'),capital:c,max_loss:c*val('risk'),hours:+val('hours'),paper:!!val('paper')})});sid=r.sid;history.replaceState(0,'','?s='+sid);show()}catch(x){$('err').textContent=x.message}$('go').disabled=false}
+$('stop').onclick=async()=>{$('stop').disabled=true;$('stop').textContent='Closing positions…';try{await api(`/api/session/${sid}/stop`,{method:'POST'})}catch(e){$('stop').disabled=false;$('stop').textContent='Stop and close everything';$('st').textContent=e.message}}
+$('again').onclick=()=>location.href='/'
+function show(){$('setup').hidden=true;$('live').hidden=false;tick();timer=setInterval(tick,2000)}
+async function tick(){if(busy)return;busy=1;try{draw(last=await api('/api/session/'+sid))}catch(e){$('st').textContent=e.message;if(e.message=='No such session'){clearInterval(timer);$('stop').hidden=true;$('again').hidden=false}}busy=0}
+function rows(box,list){box.replaceChildren(...list.map(([a,b])=>{const d=el('div',null,'row');d.append(el('span',a,'mut'),el('span',b));return d}))}
+const names={starting:'Reading the market and buying protection',trading:'Trading',closing:'Closing positions',done:'Finished',error:'Needs attention'}
+function draw(v){const s=v.summary,net=s?s.net:v.equity;$('mode').textContent=v.broker;$('st').textContent=(names[v.state]||v.state)+' · '+v.config.asset+' '+(v.spot?num(v.spot):'')
+ $('pnl').textContent=usd(net);$('pnl').className='big '+(net<-.005?'neg':net>.005?'pos':'')
+ rows($('facts'),s?[['Fees paid',usd(s.fees)],['Options, net',usd(s.options)],['Grid and closing trades, net',usd(s.net-s.options)],['Grid fills',s.grid_fills],['Option fills',s.option_fills],['Orders placed',s.orders],['Time actively trading',Math.round(s.active*100)+'%'],['Your limit was',usd(-s.max_loss)]]:[['Worst case at any price',v.worst!=null?usd(v.worst):'Working it out'],['Your limit',usd(-v.config.max_loss)],['Fees so far',usd(v.fees)],['Grid fills',v.grid_fills],['Option fills',v.option_fills],['AI forecast, daily move',v.sigma?(v.sigma*100).toFixed(1)+'%':'Working it out']])
+ const f=$('feed'),n=v.feed.slice().reverse();f.replaceChildren(...n.map(x=>{const l=el('li');l.append(el('time',new Date(x.t*1000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'})),document.createTextNode(x.text));return l}))
+ const b=v.legs.map(l=>[`${l.qty>0?'Own':'Sold'} ${Math.abs(l.qty)} ${l.cp=='P'?'puts':'calls'} at ${num(l.strike)}`,`paid ${num(l.paid)}, now ${l.mark?num(l.mark):'?'}`]);if(v.futures)b.unshift([`Futures ${v.futures>0?'long':'short'}`,Math.abs(v.futures)+' contracts'])
+ v.orders.forEach(o=>b.push([(o.side=='buy'?'Buy':'Sell')+' order',`${o.size} at ${num(o.price)}`]));rows($('book'),b.length?b:[['Nothing open','']])
+ payoff(v);const end=v.state=='done'||v.state=='error';$('stop').hidden=end;$('again').hidden=!end;if(end)clearInterval(timer)}
+function payoff(v){const g=v.grid;if(!g){$('pay').replaceChildren(el('p',v.state=='starting'?'Appears once protection is in place.':'No grid open.','mut'));$('tip').textContent='';return}
+ const cv=v.config.asset=='ETH'?.01:.001,W=480,H=230,L=52,B=24,lo=g.center*2-(g.center+g.step*g.levels*2.2),hi=g.center+g.step*g.levels*2.2
+ const base=x=>{const d=Math.abs(x-g.center),j=Math.min(g.levels,Math.floor(d/g.step+1e-9));return -g.lot*(j*d-g.step*j*(j+1)/2)},opt=x=>v.legs.reduce((a,l)=>a+l.qty*cv*(Math.max(0,l.cp=='C'?x-l.strike:l.strike-x)-l.paid),0)
+ const xs=[...Array(121)].map((_,i)=>lo+(hi-lo)*i/120),a=xs.map(base),c=xs.map((x,i)=>a[i]+opt(x)),mn=Math.min(...a,...c,-v.config.max_loss)*1.05,mx=Math.max(...c,0)+(-mn)*.08
+ const X=x=>L+(x-lo)/(hi-lo)*(W-L-8),Y=y=>8+(mx-y)/(mx-mn)*(H-B-8),path=q=>q.map((y,i)=>(i?'L':'M')+X(xs[i]).toFixed(1)+' '+Y(y).toFixed(1)).join('')
+ const N='http://www.w3.org/2000/svg',s=document.createElementNS(N,'svg');s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.setAttribute('role','img');s.setAttribute('aria-label','Result at option expiry by price, with and without options, assuming no grid profit')
+ const add=(t,o,tx)=>{const e=document.createElementNS(N,t);for(const k in o)e.setAttribute(k,o[k]);if(tx)e.textContent=tx;s.append(e);return e}
+ for(const y of [0,-v.config.max_loss]){add('line',{x1:L,x2:W-8,y1:Y(y),y2:Y(y),stroke:y?'var(--bad)':'var(--axis)','stroke-dasharray':y?'4 4':''});add('text',{x:L-6,y:Y(y)+4,'text-anchor':'end'},usd(y,0))}add('text',{x:W-8,y:Y(-v.config.max_loss)-5,'text-anchor':'end'},'Your limit')
+ ;[lo+(hi-lo)*.1,g.center,hi-(hi-lo)*.1].forEach(x=>add('text',{x:X(x),y:H-6,'text-anchor':'middle'},num(Math.round(x))))
+ add('path',{d:path(a),fill:'none',stroke:'var(--orange)','stroke-width':2});add('path',{d:path(c),fill:'none',stroke:'var(--blue)','stroke-width':2});const h=add('line',{y1:8,y2:H-B,stroke:'var(--mut)',x1:X(v.spot),x2:X(v.spot)})
+ const at=x=>{x=Math.max(lo,Math.min(hi,x));const i=Math.round((x-lo)/(hi-lo)*120);h.setAttribute('x1',X(xs[i]));h.setAttribute('x2',X(xs[i]));$('tip').textContent=`At ${num(Math.round(xs[i]))}: ${usd(c[i],0)} with options, ${usd(a[i],0)} grid alone, before grid profits`}
+ s.onpointermove=e=>{const r=s.getBoundingClientRect();window.hx=lo+((e.clientX-r.left)/r.width*W-L)/(W-L-8)*(hi-lo);at(window.hx)};s.onpointerleave=()=>{window.hx=null;at(v.spot)};at(window.hx||v.spot);$('pay').replaceChildren(s)}
+if(sid)show()
+</script></body></html>
