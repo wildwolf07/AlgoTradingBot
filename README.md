@@ -4,6 +4,12 @@ A mobile-first session manager for [Problem 2, Smart Scalper](https://docs.googl
 
 [Research report](reports/Delta%20hackathon%20strategy.md) · [Primary sources and notes](research_notes/Delta%20hackathon%20strategy) · [Study design](PROTOCOL.md) · [One-page brief](NOTE.md) · [Three phone designs](mobile.html)
 
+## Order-book research
+
+[Execution study and equations](reports/Execution.md) · [Pre-fit criteria](BOOK_PROTOCOL.md) · [Interactive execution lab](http://127.0.0.1:8791/lab)
+
+The high-turnover experiments failed the net-profit criteria. The strongest cost-reduction result was sensitive to adverse fill selection. The dashboard lets you vary nonfill costs and compare gross, fee-adjusted and hypothetical waived results. The new research code is isolated from the demo adapter. Run the web server below to explore the committed results without downloading the research data.
+
 ## Run locally
 
 Use Python 3.13, tested on macOS. Clone the branch or enter its existing worktree.

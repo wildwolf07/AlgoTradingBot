@@ -27,6 +27,15 @@ class App(BaseHTTPRequestHandler):
             return self.send(
                 Path("index.html").read_bytes(), "text/html; charset=utf-8"
             )
+        if self.path == "/lab":
+            return self.send(Path("lab.html").read_bytes(), "text/html; charset=utf-8")
+        if self.path == "/research":
+            return self.send(
+                {
+                    k: json.loads(Path(k + ".json").read_text())
+                    for k in ("study", "ticks", "micro", "fresh")
+                }
+            )
         if self.path == "/state":
             return self.send(
                 {"demo": ready(), "session": current.state if current else None}

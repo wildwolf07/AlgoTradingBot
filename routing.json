@@ -1,0 +1,182 @@
+{
+  "BTCUSD": {
+    "scheduled_learned": {
+      "instructions": 2232,
+      "passive": 506,
+      "fallback": 1115,
+      "saving_bp": 0.802045763529212,
+      "interval": [
+        0.5502317910225334,
+        1.053752862767897
+      ],
+      "stress_bp": -0.18176082758434675,
+      "stress_interval": [
+        -0.41539160507908873,
+        0.047217362503949305
+      ],
+      "saving_on_fills": 7.919392522262727,
+      "saving_on_misses": -1.9883824861594066,
+      "vs_simple": 0.0,
+      "vs_simple_interval": [
+        0.0,
+        0.0
+      ]
+    },
+    "scheduled_simple": {
+      "instructions": 2232,
+      "passive": 506,
+      "fallback": 1115,
+      "saving_bp": 0.802045763529212,
+      "interval": [
+        0.5502317910225334,
+        1.053752862767897
+      ],
+      "stress_bp": -0.18176082758434675,
+      "stress_interval": [
+        -0.41539160507908873,
+        0.047217362503949305
+      ],
+      "saving_on_fills": 7.919392522262727,
+      "saving_on_misses": -1.9883824861594066,
+      "vs_simple": 0.0,
+      "vs_simple_interval": [
+        0.0,
+        0.0
+      ]
+    },
+    "reversion_learned": {
+      "instructions": 2232,
+      "passive": 464,
+      "fallback": 1190,
+      "saving_bp": 0.7203609110570225,
+      "interval": [
+        0.5470633369869766,
+        0.8925254199424603
+      ],
+      "stress_bp": -0.22542444498738612,
+      "stress_interval": [
+        -0.46390161028215743,
+        0.025746261333199533
+      ],
+      "saving_on_fills": 8.056272512995298,
+      "saving_on_misses": -1.790138565168524,
+      "vs_simple": 0.0,
+      "vs_simple_interval": [
+        0.0,
+        0.0
+      ]
+    },
+    "reversion_simple": {
+      "instructions": 2232,
+      "passive": 464,
+      "fallback": 1190,
+      "saving_bp": 0.7203609110570225,
+      "interval": [
+        0.5470633369869766,
+        0.8925254199424603
+      ],
+      "stress_bp": -0.22542444498738612,
+      "stress_interval": [
+        -0.46390161028215743,
+        0.025746261333199533
+      ],
+      "saving_on_fills": 8.056272512995298,
+      "saving_on_misses": -1.790138565168524,
+      "vs_simple": 0.0,
+      "vs_simple_interval": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "ETHUSD": {
+    "scheduled_learned": {
+      "instructions": 2232,
+      "passive": 536,
+      "fallback": 1023,
+      "saving_bp": 0.7835843615482065,
+      "interval": [
+        0.476843222493619,
+        1.11243475383712
+      ],
+      "stress_bp": -0.11579324791478704,
+      "stress_interval": [
+        -0.41362607300409326,
+        0.20340386564692164
+      ],
+      "saving_on_fills": 8.450728021810775,
+      "saving_on_misses": -2.718113318391963,
+      "vs_simple": 0.014748566760176494,
+      "vs_simple_interval": [
+        -0.0249368617037209,
+        0.07917450114669232
+      ]
+    },
+    "scheduled_simple": {
+      "instructions": 2232,
+      "passive": 536,
+      "fallback": 1028,
+      "saving_bp": 0.7688357947880301,
+      "interval": [
+        0.44773620031044115,
+        1.1111935022456467
+      ],
+      "stress_bp": -0.1327796515908863,
+      "stress_interval": [
+        -0.4587662297935939,
+        0.20383855117901636
+      ],
+      "saving_on_fills": 8.450728021810775,
+      "saving_on_misses": -2.7369151028440584,
+      "vs_simple": 0.0,
+      "vs_simple_interval": [
+        0.0,
+        0.0
+      ]
+    },
+    "reversion_learned": {
+      "instructions": 2232,
+      "passive": 491,
+      "fallback": 1136,
+      "saving_bp": 0.6569259439297608,
+      "interval": [
+        0.46064480758458715,
+        0.8498345892229424
+      ],
+      "stress_bp": -0.22875707743495027,
+      "stress_interval": [
+        -0.5286060234927581,
+        0.1320428908910668
+      ],
+      "saving_on_fills": 8.424394689060499,
+      "saving_on_misses": -2.3504569414414425,
+      "vs_simple": -0.004987239428523079,
+      "vs_simple_interval": [
+        -0.012057731109132726,
+        0.0
+      ]
+    },
+    "reversion_simple": {
+      "instructions": 2232,
+      "passive": 491,
+      "fallback": 1138,
+      "saving_bp": 0.661913183358284,
+      "interval": [
+        0.4645742519875977,
+        0.855161320028552
+      ],
+      "stress_bp": -0.22466597777174865,
+      "stress_interval": [
+        -0.5256445537553102,
+        0.13776826607748005
+      ],
+      "saving_on_fills": 8.424394689060499,
+      "saving_on_misses": -2.336544435037799,
+      "vs_simple": 0.0,
+      "vs_simple_interval": [
+        0.0,
+        0.0
+      ]
+    }
+  }
+}

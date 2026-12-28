@@ -1,0 +1,78 @@
+{
+  "BTCUSD": {
+    "base": {
+      "orders": 2232,
+      "passive": 1804,
+      "saving_bp": 3.018005285021753,
+      "interval": [
+        2.8581241148438523,
+        3.1715416428280316
+      ],
+      "shortfall_bp": 3.8819947149782474,
+      "miss_bp": -3.634006066709339,
+      "negative_days": 0
+    },
+    "random_loss": {
+      "orders": 2232,
+      "passive": 845,
+      "saving_bp": 0.715521413548833,
+      "interval": [
+        0.42181378493802846,
+        0.9983165039247275
+      ],
+      "shortfall_bp": 6.184478586451167,
+      "miss_bp": -1.6486756835292549,
+      "negative_days": 7
+    },
+    "toxic_loss": {
+      "orders": 2232,
+      "passive": 811,
+      "saving_bp": -0.954406375280413,
+      "interval": [
+        -1.1796479940903906,
+        -0.7267781121382547
+      ],
+      "shortfall_bp": 7.854406375280414,
+      "miss_bp": -4.1222685401444386,
+      "negative_days": 28
+    }
+  },
+  "ETHUSD": {
+    "base": {
+      "orders": 2232,
+      "passive": 1878,
+      "saving_bp": 3.060957675719003,
+      "interval": [
+        2.851072547756588,
+        3.264144440765916
+      ],
+      "shortfall_bp": 3.8390423242809972,
+      "miss_bp": -5.664377259723316,
+      "negative_days": 0
+    },
+    "random_loss": {
+      "orders": 2232,
+      "passive": 890,
+      "saving_bp": 0.6919182920449419,
+      "interval": [
+        0.3489865893030175,
+        1.0850547397414514
+      ],
+      "shortfall_bp": 6.208081707955058,
+      "miss_bp": -1.9700839824764982,
+      "negative_days": 6
+    },
+    "toxic_loss": {
+      "orders": 2232,
+      "passive": 859,
+      "saving_bp": -1.603610300273802,
+      "interval": [
+        -2.006550756950506,
+        -1.1777316571065886
+      ],
+      "shortfall_bp": 8.503610300273802,
+      "miss_bp": -5.55081295222822,
+      "negative_days": 29
+    }
+  }
+}

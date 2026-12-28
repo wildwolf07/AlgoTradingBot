@@ -1,0 +1,38 @@
+{
+  "book-1798479052720654000.jsonl.gz": {
+    "BTCUSD": {
+      "times": 92,
+      "alternatives": 184,
+      "fills": 35,
+      "saving_bp": 0.5168368107969651,
+      "toxic_half_bp": 0.19514791634985312,
+      "late_penalty_bp": -0.29294579789868697
+    },
+    "ETHUSD": {
+      "times": 93,
+      "alternatives": 186,
+      "fills": 25,
+      "saving_bp": 0.41150702310730264,
+      "toxic_half_bp": 0.14146400481213625,
+      "late_penalty_bp": -0.4540843747421597
+    }
+  },
+  "book-1798479342061687000.jsonl.gz": {
+    "BTCUSD": {
+      "times": 39,
+      "alternatives": 78,
+      "fills": 10,
+      "saving_bp": 0.2743150590778794,
+      "toxic_half_bp": 0.0711645572673973,
+      "late_penalty_bp": -0.5974798127169925
+    },
+    "ETHUSD": {
+      "times": 39,
+      "alternatives": 78,
+      "fills": 6,
+      "saving_bp": 0.1602271775724516,
+      "toxic_half_bp": 0.01992396616682206,
+      "late_penalty_bp": -0.7628497455044714
+    }
+  }
+}

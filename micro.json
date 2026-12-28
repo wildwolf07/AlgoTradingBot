@@ -1,0 +1,102 @@
+{
+  "book-1798479052720654000.jsonl.gz": {
+    "excluded": 0,
+    "ETHUSD-1": {
+      "books": 838,
+      "seconds": 418.888589,
+      "latency_ms": [
+        137.417,
+        245.9588
+      ],
+      "spread_bp": [
+        0.32383944040515245,
+        0.6477732793516375
+      ],
+      "train": 408,
+      "test": 408,
+      "sign_nonflat": 0.5825545171339563,
+      "imbalance_sign": 0.6012461059190031,
+      "nonoverlap": 34,
+      "mid_bp": -0.08582922019188566,
+      "executable_bp": -0.45733285465728274,
+      "full_net_bp": -14.257602681041531,
+      "waiver_net_bp": -8.357332854657281,
+      "signals_clearing_full_cost": 0
+    },
+    "BTCUSD-1": {
+      "books": 837,
+      "seconds": 418.36336,
+      "latency_ms": [
+        130.701,
+        471.18519999999984
+      ],
+      "spread_bp": [
+        0.10290130221597954,
+        0.10295957292369151
+      ],
+      "train": 407,
+      "test": 408,
+      "sign_nonflat": 0.5263157894736842,
+      "imbalance_sign": 0.5296052631578947,
+      "nonoverlap": 34,
+      "mid_bp": -0.11801844164252398,
+      "executable_bp": -0.2209350631588545,
+      "full_net_bp": -14.020808267660861,
+      "waiver_net_bp": -8.120935063158853,
+      "signals_clearing_full_cost": 0
+    }
+  },
+  "book-1798479342061687000.jsonl.gz": {
+    "excluded": 178,
+    "BTCUSD-1": {
+      "books": 358,
+      "seconds": 178.830486,
+      "latency_ms": [
+        153.2495,
+        310.89219999999995
+      ],
+      "spread_bp": [
+        0.1029288401463648,
+        0.10298183915266543
+      ],
+      "train": 168,
+      "test": 168,
+      "sign_nonflat": 0.6413793103448275,
+      "imbalance_sign": 0.5448275862068965,
+      "nonoverlap": 14,
+      "mid_bp": 0.7426476854155428,
+      "executable_bp": 0.6397051736237566,
+      "full_net_bp": -13.160342584769564,
+      "waiver_net_bp": -7.260294826376244,
+      "signals_clearing_full_cost": 2
+    },
+    "ZECUSD-1": {
+      "insufficient": 74
+    },
+    "ETHUSD-1": {
+      "books": 357,
+      "seconds": 178.315287,
+      "latency_ms": [
+        215.926,
+        409.38679999999994
+      ],
+      "spread_bp": [
+        0.323860416161813,
+        0.6477732793516375
+      ],
+      "train": 166,
+      "test": 168,
+      "sign_nonflat": 0.5859872611464968,
+      "imbalance_sign": 0.6751592356687898,
+      "nonoverlap": 14,
+      "mid_bp": 0.03468548945649376,
+      "executable_bp": -0.37018388600017016,
+      "full_net_bp": -14.1704296103114,
+      "waiver_net_bp": -8.27018388600017,
+      "signals_clearing_full_cost": 0
+    },
+    "HYPEUSD-1": {
+      "insufficient": 32
+    }
+  }
+}
