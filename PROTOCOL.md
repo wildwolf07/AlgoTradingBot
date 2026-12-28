@@ -5,3 +5,5 @@ Use India BTCUSD and ETHUSD one-minute bars for the 90 complete UTC days ending 
 Compare non-overlapping two-hour sessions including idle ones. Use identical stops, targets, timeouts, lot exposure (one unit of notional per trade in return space) and maximum four trades. Compare a momentum rule and random timing/direction. Report regimes ex post, never feed them to the model. Pair by day for uncertainty. No superiority claim without positive net returns and credible paired improvement. No tuning on the test. Reserve future observations for any revisions.
 
 Live extensions such as user limits, intra-session adaptation, current quotes, invalidation, and manual stops require separate forward tests. A candle cannot prove a fill, its queue priority, or option liquidity.
+
+After diagnostics, before test, add a random-side policy with the same model entry gate and exit engine to check whether lower turnover alone explains relative results. Its exit time can change the next eligible minute. Use 50 independent paths as for the original random policy. No changes to model or execution rules.
