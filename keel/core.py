@@ -119,3 +119,15 @@ def implied_vol(cp, price, s, k, t):
         if bs(cp, s, k, t, mid) < price: lo = mid
         else: hi = mid
     return (lo + hi) / 2
+
+
+def fit_lot(center, step, levels, legs, budget, max_lot, inventory=0.0, entry=0.0):
+    """Largest lot for a new grid on top of an existing book, worst case <= budget."""
+    ok = lambda lot: worst_case(Grid(center, step, levels, lot), legs, inventory, entry)[0] >= -budget
+    if budget <= 0 or not ok(0.0): return 0.0
+    if ok(max_lot): return max_lot
+    lo, hi = 0.0, max_lot
+    for _ in range(40):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if ok(mid) else (lo, mid)
+    return lo

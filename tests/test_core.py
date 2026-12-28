@@ -44,3 +44,28 @@ def test_iv_roundtrip_and_parity():
     for cp in "CP":
         assert abs(implied_vol(cp, bs(cp, 100, 103, .01, .6), 100, 103, .01) - .6) < 1e-6
     assert math.isclose(bs("C", 100, 103, .01, .6) - bs("P", 100, 103, .01, .6), -3, abs_tol=1e-9)
+
+from keel.planner import make_plan, Quote, Settings
+from keel.sim import GridRun
+import pytest
+
+def chain(s=100_000, iv=.5, t=1/365, sp=.01):
+    out = []
+    for k in range(90_000, 110_001, 500):
+        cp = "P" if k < s else "C"; v = bs(cp, s, k, t, iv)
+        out.append(Quote(cp, k, 0, v * (1 - sp), v * (1 + sp)))
+    return out
+
+@pytest.mark.parametrize("kind", ["wings", "funded"])
+@pytest.mark.parametrize("sigma", [.012, .025, .04])
+def test_every_plan_respects_budget_at_any_price(kind, sigma):
+    p = make_plan(100_000, sigma, chain(), 50, 1e9, s=Settings(structures=(kind,)))
+    assert p and p.structure == kind
+    assert min(book_pnl(x, p.grid, p.legs) for x in range(0, 300_000, 97)) >= -50 - 1e-6
+
+def test_sim_matches_identity():
+    r = random.Random(3); g = Grid(100, 1, 10_000, 1); run = GridRun(g, Costs(0, 0, 0, 0, 0, 0), 0)
+    x = 100.0
+    for _ in range(5000):
+        x += r.choice((-1, 1)); run.to(x + 1e-9 * (1 if x > g.center + run.level else -1))
+    assert math.isclose(run.equity(x), .5 * (run.fills - (x - 100) ** 2), abs_tol=1e-4)
