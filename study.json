@@ -1,0 +1,304 @@
+{
+  "BTCUSD": {
+    "full_active": {
+      "attempts": 652,
+      "fills": 143,
+      "passive_fills": 143,
+      "trades_day": 4.766666666666667,
+      "idle_days": 10,
+      "net_day": -57.15295686257293,
+      "interval": [
+        -122.24310589086176,
+        -9.78286370513076
+      ],
+      "paired_interval": [
+        -37.60937318853349,
+        12.196884824686967
+      ],
+      "random_day": -47.504683806468975,
+      "waiver_day": -29.03730686862602,
+      "worst_day": -488.2559319253611,
+      "gross_day": -13.02260912953897,
+      "net_per_fill": -11.990130810329982,
+      "win_rate": 0.3706293706293706,
+      "forecast_per_attempt": -0.2886744621299942,
+      "realized_per_attempt": -2.629737278952742,
+      "threshold": -0.5838390779359813,
+      "stress_day": -66.35843771737125,
+      "validation_day": -14.903301452683877
+    },
+    "full_strict": {
+      "attempts": 166,
+      "fills": 37,
+      "passive_fills": 37,
+      "trades_day": 1.2333333333333334,
+      "idle_days": 18,
+      "net_day": -14.26673067411535,
+      "interval": [
+        -39.083635081270245,
+        2.692989615175774
+      ],
+      "paired_interval": [
+        -10.312714273851162,
+        6.381096662218824
+      ],
+      "random_day": -13.369263590434684,
+      "waiver_day": -6.991744344645743,
+      "worst_day": -229.19598638134545,
+      "gross_day": -2.8480291475604975,
+      "net_per_fill": -11.567619465498932,
+      "win_rate": 0.3783783783783784,
+      "forecast_per_attempt": 0.17709922744698214,
+      "realized_per_attempt": -2.578324820623256,
+      "threshold": 0.0,
+      "stress_day": -16.733397340782016,
+      "validation_day": 0.0
+    },
+    "passive_2": {
+      "brier": 0.1451482658114096,
+      "constant_brier": 0.14657684448551608,
+      "mean_p": 0.16963429086591067,
+      "observed": 0.17740042631667186,
+      "gross_given_fill": -1.2865552543042333
+    },
+    "passive_3": {
+      "brier": 0.14269524161562205,
+      "constant_brier": 0.1436371892639611,
+      "mean_p": 0.17318012848554887,
+      "observed": 0.1734246640959931,
+      "gross_given_fill": -0.020356496823172168
+    },
+    "candles_active": {
+      "attempts": 600,
+      "fills": 119,
+      "passive_fills": 119,
+      "trades_day": 3.966666666666667,
+      "idle_days": 10,
+      "net_day": -51.21174176980802,
+      "interval": [
+        -100.5605308890973,
+        -14.06203196011099
+      ],
+      "paired_interval": [
+        -23.414513374602617,
+        19.269613668559217
+      ],
+      "random_day": -51.760821632565204,
+      "waiver_day": -27.81649841559407,
+      "worst_day": -364.48653003499646,
+      "gross_day": -14.489869598495659,
+      "net_per_fill": -12.91052313524572,
+      "win_rate": 0.3445378151260504,
+      "forecast_per_attempt": -0.2900617884420163,
+      "realized_per_attempt": -2.5605870884904007,
+      "threshold": -0.5708293733249846,
+      "stress_day": -58.930498653193894,
+      "validation_day": -11.614040048469695
+    },
+    "candles_strict": {
+      "attempts": 159,
+      "fills": 35,
+      "passive_fills": 35,
+      "trades_day": 1.1666666666666667,
+      "idle_days": 20,
+      "net_day": -6.76709254228262,
+      "interval": [
+        -23.502542173931797,
+        9.453620567969237
+      ],
+      "paired_interval": [
+        -6.975486449623858,
+        13.153301089789943
+      ],
+      "random_day": -8.740071137247488,
+      "waiver_day": 0.11862381740561823,
+      "worst_day": -111.00119708974901,
+      "gross_day": 4.039027720177638,
+      "net_per_fill": -5.800365036242246,
+      "win_rate": 0.4857142857142857,
+      "forecast_per_attempt": 0.10782208144862808,
+      "realized_per_attempt": -1.2768099136382303,
+      "threshold": 0.0,
+      "stress_day": -9.10042587561595,
+      "validation_day": -2.679892672858617
+    },
+    "fixed_active": {
+      "attempts": 771,
+      "fills": 771,
+      "passive_fills": 0,
+      "trades_day": 25.7,
+      "idle_days": 0,
+      "net_day": -340.47046918914776,
+      "interval": [
+        -502.6929449364622,
+        -211.41088871970652
+      ],
+      "paired_interval": [
+        -44.12459216044293,
+        52.94277899824917
+      ],
+      "random_day": -348.67559441100883,
+      "waiver_day": -188.83401724545413,
+      "worst_day": -1300.0325030449924,
+      "gross_day": 14.197076304324412,
+      "net_per_fill": -13.247878178566062,
+      "win_rate": 0.3086900129701686,
+      "forecast_per_attempt": 50.625456458853435,
+      "realized_per_attempt": -13.247878178566062,
+      "threshold": 37.40589034692616,
+      "stress_day": -391.8704691891477,
+      "validation_day": -142.8218997014151
+    }
+  },
+  "ETHUSD": {
+    "full_active": {
+      "attempts": 1013,
+      "fills": 217,
+      "passive_fills": 217,
+      "trades_day": 7.233333333333333,
+      "idle_days": 5,
+      "net_day": -88.04755233952086,
+      "interval": [
+        -143.47798444846086,
+        -40.06559162323122
+      ],
+      "paired_interval": [
+        -48.051733339956456,
+        12.636208604759897
+      ],
+      "random_day": -72.31166038336602,
+      "waiver_day": -45.38332371765208,
+      "worst_day": -840.5072850916907,
+      "gross_day": -21.081431860838165,
+      "net_per_fill": -12.17247267366648,
+      "win_rate": 0.4055299539170507,
+      "forecast_per_attempt": -0.3529421721828337,
+      "realized_per_attempt": -2.6075286971230267,
+      "threshold": -0.6617265364616125,
+      "stress_day": -108.3238196758618,
+      "validation_day": -27.238713444589774
+    },
+    "full_strict": {
+      "attempts": 205,
+      "fills": 43,
+      "passive_fills": 43,
+      "trades_day": 1.4333333333333333,
+      "idle_days": 14,
+      "net_day": -36.33011280320086,
+      "interval": [
+        -98.22003423408073,
+        1.3376953204354294
+      ],
+      "paired_interval": [
+        -50.458582244484575,
+        13.751111032831835
+      ],
+      "random_day": -24.542813677380483,
+      "waiver_day": -27.88705942292236,
+      "worst_day": -795.5676315865725,
+      "gross_day": -23.07336675959832,
+      "net_per_fill": -25.346590327814557,
+      "win_rate": 0.3488372093023256,
+      "forecast_per_attempt": 0.22517457029533716,
+      "realized_per_attempt": -5.316601873639152,
+      "threshold": 0.0,
+      "stress_day": -39.196779469867536,
+      "validation_day": 0.22224201652545156
+    },
+    "passive_2": {
+      "brier": 0.1449404193781542,
+      "constant_brier": 0.14584938065664083,
+      "mean_p": 0.16795374781581487,
+      "observed": 0.17684956769573443,
+      "gross_given_fill": -1.3443519502240764
+    },
+    "passive_3": {
+      "brier": 0.1444246970962073,
+      "constant_brier": 0.14522081355596256,
+      "mean_p": 0.17576017044823292,
+      "observed": 0.17610710607621008,
+      "gross_given_fill": -0.48011710989669876
+    },
+    "candles_active": {
+      "attempts": 906,
+      "fills": 162,
+      "passive_fills": 162,
+      "trades_day": 5.4,
+      "idle_days": 7,
+      "net_day": -68.33399115550316,
+      "interval": [
+        -131.5767783512611,
+        -21.45146482090949
+      ],
+      "paired_interval": [
+        -62.05519326472734,
+        18.575968095760402
+      ],
+      "random_day": -52.24415754869947,
+      "waiver_day": -36.48499190420138,
+      "worst_day": -853.6762391334719,
+      "gross_day": -18.342856437879043,
+      "net_per_fill": -12.654442806574659,
+      "win_rate": 0.3888888888888889,
+      "forecast_per_attempt": -0.3482298371305543,
+      "realized_per_attempt": -2.2627149389239456,
+      "threshold": -0.6898626826130079,
+      "stress_day": -78.86189236255574,
+      "validation_day": -16.841260165565746
+    },
+    "candles_strict": {
+      "attempts": 195,
+      "fills": 27,
+      "passive_fills": 27,
+      "trades_day": 0.9,
+      "idle_days": 16,
+      "net_day": -11.890870363404806,
+      "interval": [
+        -28.491572641009288,
+        0.2699730601301678
+      ],
+      "paired_interval": [
+        -6.544827080063874,
+        10.027680456367335
+      ],
+      "random_day": -13.23357176867781,
+      "waiver_day": -6.582970365920951,
+      "worst_day": -126.51681502840627,
+      "gross_day": -3.5593262985508076,
+      "net_per_fill": -13.212078181560896,
+      "win_rate": 0.37037037037037035,
+      "forecast_per_attempt": 0.1743164219575728,
+      "realized_per_attempt": -1.8293646712930471,
+      "threshold": 0.0,
+      "stress_day": -13.690870363404803,
+      "validation_day": -4.537579619205349
+    },
+    "fixed_active": {
+      "attempts": 696,
+      "fills": 696,
+      "passive_fills": 0,
+      "trades_day": 23.2,
+      "idle_days": 0,
+      "net_day": -245.5870984267987,
+      "interval": [
+        -331.3761727866184,
+        -157.1629811008555
+      ],
+      "paired_interval": [
+        -20.16994773739473,
+        136.05648052663776
+      ],
+      "random_day": -296.94314487855115,
+      "waiver_day": -108.71855788845622,
+      "worst_day": -631.778320789368,
+      "gross_day": 74.55949982990685,
+      "net_per_fill": -10.585650794258566,
+      "win_rate": 0.33620689655172414,
+      "forecast_per_attempt": 68.27995264073337,
+      "realized_per_attempt": -10.585650794258566,
+      "threshold": 48.925201757860016,
+      "stress_day": -291.9870984267988,
+      "validation_day": -108.01683681402369
+    }
+  }
+}
